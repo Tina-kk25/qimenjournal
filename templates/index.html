@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ t("title") }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Ma+Shan+Zheng&family=Noto+Serif+JP:wght@500;700&family=Noto+Serif+TC:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #faf5ea;
+      --surface: rgba(255, 255, 255, 0.92);
+      --surface-soft: rgba(253, 249, 238, 0.95);
+      --border: #e1cf9f;
+      --gold: #b8891d;
+      --gold-dark: #8c640a;
+      --text: #1f1b14;
+      --muted: #675d4d;
+      --font-en-script: "Cormorant Garamond", "Cinzel", Georgia, serif;
+      --font-cjk: "Ma Shan Zheng", "Noto Serif TC", "Noto Serif JP", serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Noto Serif TC", "Noto Serif JP", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background: radial-gradient(circle at 18% 12%, rgba(212, 175, 55, 0.11), transparent 45%),
+                  radial-gradient(circle at 82% 85%, rgba(184, 137, 29, 0.10), transparent 50%);
+    }
+    .qimen-dial-svg {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      width: min(88vw, 820px);
+      height: min(88vw, 820px);
+      transform: translate(-50%, -50%);
+      opacity: 0.85;
+      animation: dialSpin 140s linear infinite;
+    }
+    @keyframes dialSpin {
+      0% { transform: translate(-50%, -50%) rotate(0deg); }
+      100% { transform: translate(-50%, -50%) rotate(360deg); }
+    }
+    .glyph-line {
+      position: absolute;
+      font-family: var(--font-cjk);
+      color: rgba(140, 100, 10, 0.22);
+      border-top: 1px dashed rgba(184, 137, 29, 0.22);
+      border-bottom: 1px dashed rgba(184, 137, 29, 0.18);
+      padding: 4px 18px;
+      letter-spacing: 0.14em;
+      user-select: none;
+      white-space: nowrap;
+      animation: runLine 34s linear infinite;
+    }
+    .glyph-line.l1 { top: 9%; left: -25%; font-size: 1.55rem; animation-duration: 34s; }
+    .glyph-line.l2 { top: 31%; left: -30%; font-size: 1.35rem; animation-duration: 42s; animation-delay: -11s; }
+    .glyph-line.l3 { top: 56%; left: -28%; font-size: 1.6rem; animation-duration: 38s; animation-delay: -19s; }
+    .glyph-line.l4 { top: 79%; left: -32%; font-size: 1.35rem; animation-duration: 46s; animation-delay: -6s; }
+    @keyframes runLine {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(145vw); }
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 253, 248, 0.97);
+      backdrop-filter: blur(6px);
+      box-shadow: 0 2px 10px rgba(140, 100, 10, 0.08);
+    }
+    .brand-title {
+      margin: 0;
+      font-size: 1.68rem;
+      font-family: var(--font-en-script), var(--font-cjk);
+      font-weight: 700;
+      font-style: italic;
+      letter-spacing: 0.02em;
+      color: var(--gold-dark);
+    }
+    .brand-title.is-cjk {
+      font-family: var(--font-cjk);
+      font-style: normal;
+      letter-spacing: 0.05em;
+    }
+    .nav-links a {
+      color: var(--text);
+      text-decoration: none;
+      padding: 6px 11px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--surface);
+      font-size: 0.88rem;
+    }
+    .nav-links a.primary-link {
+      background: var(--gold);
+      color: #ffffff;
+      border-color: var(--gold);
+      font-weight: 600;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 10px rgba(140, 100, 10, 0.06);
+    }
+    .grid-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    label {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 7px 9px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 0.9rem;
+      font-family: inherit;
+    }
+    textarea.question-compact {
+      width: 100%;
+      min-height: 36px;
+      height: 36px;
+      max-height: 180px;
+      resize: vertical;
+      line-height: 1.38;
+      overflow-y: hidden;
+      box-sizing: border-box;
+    }
+    textarea.interpretation-box {
+      width: 100%;
+      min-height: 48px;
+      height: 48px;
+      max-height: 520px;
+      resize: vertical;
+      line-height: 1.5;
+      font-size: 0.95rem;
+      background: #fffdf8;
+      overflow-y: hidden;
+      box-sizing: border-box;
+    }
+    .btn {
+      padding: 7px 12px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      text-decoration: none;
+      display: inline-block;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+    .btn-gold {
+      background: var(--gold);
+      color: #ffffff;
+      border-color: var(--gold);
+      font-weight: 600;
+    }
+    .entry-meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    .cat-pill {
+      color: var(--gold-dark);
+      background: #fbf1d5;
+      border: 1px solid #ead396;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(31, 27, 20, 0.58);
+      padding: 18px;
+      overflow-y: auto;
+    }
+    .modal-backdrop.open { display: block; }
+    .journal-sheet {
+      max-width: 820px;
+      margin: 0 auto;
+      background: #fffdf9;
+      border: 1px solid #d4be8a;
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 12px 36px rgba(0,0,0,0.22);
+    }
+    .pdf-page-block {
+      border: 1px dashed #d4be8a;
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 14px;
+      background: #ffffff;
+    }
+    .pdf-page-tag {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--gold-dark);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 8px;
+    }
+    .growth-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.78rem;
+      margin-top: 8px;
+    }
+    .growth-table th, .growth-table td {
+      border: 1px solid var(--border);
+      padding: 4px 6px;
+      text-align: left;
+    }
+    .growth-table th { background: #fbf3dc; color: var(--gold-dark); }
+
+    @media print {
+      .ambient-bg, .wrap, .sheet-toolbar { display: none !important; }
+      .modal-backdrop { position: static; background: none; padding: 0; display: block !important; }
+      .journal-sheet { box-shadow: none; border: none; max-width: 100%; padding: 0; }
+      .pdf-page-block { border: none; padding: 0; margin-bottom: 0; }
+      .page-break-two { page-break-before: always; break-before: page; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true">
+    <svg class="qimen-dial-svg" viewBox="0 0 800 800">
+      <circle cx="400" cy="400" r="370" fill="none" stroke="rgba(140, 100, 10, 0.14)" stroke-width="1.5" stroke-dasharray="6 6" />
+      <circle cx="400" cy="400" r="310" fill="none" stroke="rgba(184, 137, 29, 0.16)" stroke-width="1.5" />
+      <circle cx="400" cy="400" r="245" fill="none" stroke="rgba(140, 100, 10, 0.12)" stroke-width="1" stroke-dasharray="3 5" />
+      <circle cx="400" cy="400" r="175" fill="none" stroke="rgba(184, 137, 29, 0.14)" stroke-width="1.2" />
+      <line x1="400" y1="30" x2="400" y2="770" stroke="rgba(140, 100, 10, 0.09)" stroke-width="1" />
+      <line x1="30" y1="400" x2="770" y2="400" stroke="rgba(140, 100, 10, 0.09)" stroke-width="1" />
+      <line x1="138" y1="138" x2="662" y2="662" stroke="rgba(140, 100, 10, 0.09)" stroke-width="1" />
+      <line x1="662" y1="138" x2="138" y2="662" stroke="rgba(140, 100, 10, 0.09)" stroke-width="1" />
+      <text x="400" y="62" text-anchor="middle" fill="rgba(140, 100, 10, 0.22)" font-size="18">離9 · 景門 · 天英</text>
+      <text x="400" y="752" text-anchor="middle" fill="rgba(140, 100, 10, 0.22)" font-size="18">坎1 · 休門 · 天蓬</text>
+      <text x="72" y="406" text-anchor="middle" fill="rgba(140, 100, 10, 0.22)" font-size="18">震3 · 傷門 · 天沖</text>
+      <text x="728" y="406" text-anchor="middle" fill="rgba(140, 100, 10, 0.22)" font-size="18">兌7 · 驚門 · 天柱</text>
+      <text x="635" y="125" text-anchor="middle" fill="rgba(140, 100, 10, 0.20)" font-size="16">坤2 · 死門 · 天芮</text>
+      <text x="165" y="125" text-anchor="middle" fill="rgba(140, 100, 10, 0.20)" font-size="16">巽4 · 杜門 · 天輔</text>
+      <text x="635" y="685" text-anchor="middle" fill="rgba(140, 100, 10, 0.20)" font-size="16">乾6 · 開門 · 天心</text>
+      <text x="165" y="685" text-anchor="middle" fill="rgba(140, 100, 10, 0.20)" font-size="16">艮8 · 生門 · 天任</text>
+    </svg>
+    <div class="glyph-line l1">☰ ☱ ☲ ☳ ☴ ☵ ☶ ☷ · 甲子 乙丑 丙寅 丁卯 戊辰 己巳 庚午 辛未</div>
+    <div class="glyph-line l2">立春 雨水 驚蟄 春分 清明 穀雨 立夏 小滿 芒種 夏至 小暑 大暑 · 奇門遁甲轉盤</div>
+    <div class="glyph-line l3">壬申 癸酉 甲戌 乙亥 丙子 丁丑 戊寅 己卯 庚辰 辛巳 · 天蓬 天芮 天沖 天輔</div>
+    <div class="glyph-line l4">立秋 處暑 白露 秋分 寒露 霜降 立冬 小雪 大雪 冬至 小寒 大寒 · 長生 沐浴 冠帶 臨官 帝旺</div>
+  </div>
+
+  <div class="wrap">
+    <div class="topbar">
+      <h1 class="brand-title {% if lang == 'jp' %}is-cjk{% endif %}">{{ t("title") }}</h1>
+      <div class="nav-links">
+        <a class="primary-link" href="/chart?lang={{ lang }}">{{ t("chart") }} →</a>
+        <a href="/?lang=en">EN</a>
+        <a href="/?lang=ru">RU</a>
+        <a href="/?lang=jp">JP</a>
+      </div>
+    </div>
+
+    <form class="card" method="POST" action="/?lang={{ lang }}">
+      <div class="grid-row">
+        <div>
+          <label>{{ t("person_lbl") }}</label>
+          <input type="text" name="person_name" value="Me" />
+        </div>
+        <div>
+          <label>{{ t("cat_drop_lbl") }}</label>
+          <select name="category">
+            {% for cat in categories %}
+            <option value="{{ cat }}">{{ cat }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label>{{ t("cat_custom_lbl") }}</label>
+          <input type="text" name="custom_category" placeholder="Type new category to add..." />
+        </div>
+        <div>
+          <label>Status</label>
+          <select name="status">
+            <option value="draft">Draft</option>
+            <option value="in_progress" selected>In Progress</option>
+            <option value="awaiting_outcome">Awaiting Outcome</option>
+            <option value="reviewed">Reviewed</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid-row">
+        <div style="grid-column: span 2;">
+          <label>{{ t("title_lbl") }}</label>
+          <input type="text" name="title" required placeholder="Entry title..." />
+        </div>
+        <div>
+          <label>{{ t("dt_label") }}</label>
+          <input type="datetime-local" name="chart_dt" />
+        </div>
+      </div>
+
+      <div style="margin-bottom:8px;">
+        <label>{{ t("question_lbl") }}</label>
+        <textarea class="question-compact" name="question" rows="1" required placeholder="Your question..."></textarea>
+      </div>
+
+      <div style="margin-bottom:10px;">
+        <label>{{ t("interp_lbl") }}</label>
+        <textarea class="interpretation-box" name="interpretation" rows="2" placeholder="Write detailed interpretation, analysis, and notes..."></textarea>
+      </div>
+
+      <button class="btn btn-gold" type="submit">{{ t("save") }}</button>
+    </form>
+
+    <form class="card" method="GET" action="/">
+      <input type="hidden" name="lang" value="{{ lang }}" />
+      <div class="grid-row">
+        <input type="text" name="q" value="{{ q }}" placeholder="Search keyword..." />
+        <select name="person">
+          <option value="">All Names</option>
+          {% for p in people %}
+          <option value="{{ p }}" {% if person_filter == p %}selected{% endif %}>{{ p }}</option>
+          {% endfor %}
+        </select>
+        <select name="category">
+          <option value="">All Categories</option>
+          {% for c in used_categories %}
+          <option value="{{ c }}" {% if category_filter == c %}selected{% endif %}>{{ c }}</option>
+          {% endfor %}
+        </select>
+        <select name="status">
+          <option value="">All Statuses</option>
+          <option value="draft" {% if status_filter == "draft" %}selected{% endif %}>Draft</option>
+          <option value="in_progress" {% if status_filter == "in_progress" %}selected{% endif %}>In Progress</option>
+          <option value="awaiting_outcome" {% if status_filter == "awaiting_outcome" %}selected{% endif %}>Awaiting Outcome</option>
+          <option value="reviewed" {% if status_filter == "reviewed" %}selected{% endif %}>Reviewed</option>
+        </select>
+        <button class="btn btn-gold" type="submit">Filter</button>
+      </div>
+    </form>
+
+    <form class="card" method="POST" action="/names/delete?lang={{ lang }}">
+      <div class="grid-row">
+        <select name="person_name">
+          {% for p in people %}
+          <option value="{{ p }}">{{ p }}</option>
+          {% endfor %}
+        </select>
+        <select name="mode">
+          <option value="rename">Remove name (set to "Me")</option>
+          <option value="delete_entries">Delete entries with this name</option>
+        </select>
+        <button class="btn" type="submit">Delete Name from History</button>
+      </div>
+    </form>
+
+    {% for entry in entries %}
+    <div class="card">
+      <div class="entry-meta">
+        <span class="cat-pill">{{ entry.category }}</span> · <strong>{{ entry.person_name }}</strong> · {{ entry.status }} {% if entry.chart_dt %}· {{ entry.chart_dt }}{% endif %}
+      </div>
+      <h3 style="margin:0 0 4px 0; font-size:1.05rem;">{{ entry.title }}</h3>
+      <p style="margin:0 0 6px 0;">{{ entry.question }}</p>
+      {% if entry.interpretation %}
+      <pre style="margin:0 0 8px 0; white-space:pre-wrap; font-family:inherit; color:var(--muted); font-size:0.86rem;">{{ entry.interpretation }}</pre>
+      {% endif %}
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <a class="btn" href="/chart?lang={{ lang }}&entry_id={{ entry.id }}{% if entry.chart_dt %}&dt={{ entry.chart_dt }}{% endif %}">{{ t("chart") }}</a>
+        <button
+          class="btn btn-gold"
+          type="button"
+          data-title="{{ entry.title|e }}"
+          data-person="{{ entry.person_name|e }}"
+          data-category="{{ entry.category|e }}"
+          data-status="{{ entry.status|e }}"
+          data-dt="{{ entry.chart_dt|e }}"
+          data-question="{{ entry.question|e }}"
+          data-interpretation="{{ entry.interpretation|e }}"
+          onclick="openJournalPdfPreview(this)"
+        >{{ t("page_pdf") }}</button>
+        <a class="btn" href="/entry/{{ entry.id }}/edit?lang={{ lang }}">Edit</a>
+        <form method="POST" action="/entry/{{ entry.id }}/delete?lang={{ lang }}" style="display:inline;">
+          <button class="btn" type="submit">Delete</button>
+        </form>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div id="pdfPreviewModal" class="modal-backdrop">
+    <div class="journal-sheet">
+      <div class="sheet-toolbar" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px; padding-bottom:8px; border-bottom:1px solid var(--border);">
+        <strong>{{ t("pdf_sheet_title") }}</strong>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <label style="margin:0; display:inline-flex; align-items:center; gap:4px; cursor:pointer;">
+            <input id="showGrowthToggleIdx" type="checkbox" style="width:auto;" onchange="toggleGrowthIdx()" />
+            {{ t("growth_toggle") }}
+          </label>
+          <button class="btn btn-gold" type="button" onclick="window.print()">{{ t("print_pdf") }}</button>
+          <button class="btn" type="button" onclick="closeJournalPdfPreview()">{{ t("close") }}</button>
+        </div>
+      </div>
+
+      <div class="pdf-page-block">
+        <div class="pdf-page-tag">{{ t("page_1") }}</div>
+        <div class="grid-row">
+          <div>
+            <label>{{ t("title_lbl") }}</label>
+            <input id="pdfTitleInput" type="text" />
+          </div>
+          <div>
+            <label>{{ t("person_lbl") }} &amp; {{ t("cat_drop_lbl") }}</label>
+            <input id="pdfMetaInput" type="text" />
+          </div>
+          <div>
+            <label>{{ t("dt_label") }}</label>
+            <input id="pdfDtInput" type="text" />
+          </div>
+        </div>
+        <div style="margin-bottom:8px;">
+          <label>{{ t("question_lbl") }}</label>
+          <textarea id="pdfQuestionInput" class="question-compact" rows="1"></textarea>
+        </div>
+        <div>
+          <label>{{ t("interp_lbl") }}</label>
+          <textarea id="pdfInterpInput" class="interpretation-box" rows="2"></textarea>
+        </div>
+      </div>
+
+      <div class="pdf-page-block page-break-two">
+        <div class="pdf-page-tag">{{ t("page_2") }}</div>
+        <div>
+          <label>Chart &amp; Pillars Summary (Editable for Master Notes)</label>
+          <textarea id="pdfChartSummaryInput" class="question-compact" rows="1"></textarea>
+        </div>
+        <div id="growthTableBlockIdx" style="display:none; margin-top:8px;">
+          <strong style="font-size:0.84rem; color:var(--gold-dark);">{{ t("growth_title") }}</strong>
+          <table class="growth-table">
+            <thead>
+              <tr>
+                <th>{{ t("growth_title") }}</th>
+                <th>Phase</th>
+                <th>Note</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for gs in growth_stages %}
+              <tr>
+                <td><strong>{{ gs.cn }}</strong> ({{ gs.en }})</td>
+                <td>{{ gs.phase }}</td>
+                <td>{{ gs.meaning }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function autoFitTextarea(el) {
+      if (!el) return;
+      el.style.height = "auto";
+      el.style.height = `${el.scrollHeight + 2}px`;
+    }
+
+    function openJournalPdfPreview(btn) {
+      document.getElementById("pdfTitleInput").value = btn.dataset.title || "";
+      document.getElementById("pdfMetaInput").value = `${btn.dataset.person || "Me"} · ${btn.dataset.category || "Other"} · ${btn.dataset.status || ""}`;
+      document.getElementById("pdfDtInput").value = btn.dataset.dt || "";
+      document.getElementById("pdfQuestionInput").value = btn.dataset.question || "";
+      document.getElementById("pdfInterpInput").value = btn.dataset.interpretation || "";
+      document.getElementById("pdfChartSummaryInput").value = `Date/Time: ${btn.dataset.dt || ""} | Category: ${btn.dataset.category || ""}`;
+      document.getElementById("pdfPreviewModal").classList.add("open");
+      document.querySelectorAll("#pdfPreviewModal textarea").forEach((el) => autoFitTextarea(el));
+    }
+    function closeJournalPdfPreview() {
+      document.getElementById("pdfPreviewModal").classList.remove("open");
+    }
+    function toggleGrowthIdx() {
+      const checked = document.getElementById("showGrowthToggleIdx").checked;
+      document.getElementById("growthTableBlockIdx").style.display = checked ? "block" : "none";
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      document.querySelectorAll("textarea").forEach((el) => {
+        autoFitTextarea(el);
+        el.addEventListener("input", () => autoFitTextarea(el));
+      });
+    });
+  </script>
+</body>
+</html>

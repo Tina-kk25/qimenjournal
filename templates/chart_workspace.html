@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ t("chart") }} — {{ t("title") }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Ma+Shan+Zheng&family=Noto+Serif+JP:wght@500;700&family=Noto+Serif+TC:wght@500;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <style>
+    :root {
+      --bg: #faf5ea;
+      --surface: rgba(255, 255, 255, 0.94);
+      --surface-soft: rgba(253, 249, 238, 0.96);
+      --border: #e1cf9f;
+      --gold: #b8891d;
+      --gold-dark: #8c640a;
+      --text: #1f1b14;
+      --muted: #675d4d;
+      --font-en-script: "Cormorant Garamond", "Cinzel", Georgia, serif;
+      --font-cjk: "Ma Shan Zheng", "Noto Serif TC", "Noto Serif JP", serif;
+      --wx-wood: #237a3b;
+      --wx-fire: #c62828;
+      --wx-earth: #9c6b19;
+      --wx-metal: #656058;
+      --wx-water: #1e56a0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Noto Serif TC", "Noto Serif JP", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.32;
+      overflow-x: hidden;
+    }
+
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background: radial-gradient(circle at 20% 10%, rgba(212, 175, 55, 0.11), transparent 45%),
+                  radial-gradient(circle at 80% 88%, rgba(184, 137, 29, 0.10), transparent 50%);
+    }
+    .qimen-dial-svg {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      width: min(88vw, 820px);
+      height: min(88vw, 820px);
+      transform: translate(-50%, -50%);
+      opacity: 0.85;
+      animation: dialSpin 140s linear infinite;
+    }
+    @keyframes dialSpin {
+      0% { transform: translate(-50%, -50%) rotate(0deg); }
+      100% { transform: translate(-50%, -50%) rotate(360deg); }
+    }
+    .glyph-line {
+      position: absolute;
+      font-family: var(--font-cjk);
+      color: rgba(140, 100, 10, 0.21);
+      border-top: 1px dashed rgba(184, 137, 29, 0.20);
+      border-bottom: 1px dashed rgba(184, 137, 29, 0.16);
+      padding: 4px 18px;
+      letter-spacing: 0.14em;
+      user-select: none;
+      white-space: nowrap;
+      animation: runLine 38s linear infinite;
+    }
+    .glyph-line.g1 { top: 11%; left: -25%; font-size: 1.5rem; animation-duration: 36s; }
+    .glyph-line.g2 { top: 48%; left: -30%; font-size: 1.35rem; animation-duration: 46s; animation-delay: -14s; }
+    .glyph-line.g3 { top: 82%; left: -28%; font-size: 1.3rem; animation-duration: 42s; animation-delay: -24s; }
+    @keyframes runLine {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(145vw); }
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 12px;
+    }
+
+    /* Fixed, compact control header styling */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 253, 248, 0.97);
+      backdrop-filter: blur(6px);
+      box-shadow: 0 2px 10px rgba(140, 100, 10, 0.08);
+    }
+    .page-title {
+      margin: 0;
+      font-size: 1.45rem;
+      font-family: var(--font-en-script), var(--font-cjk);
+      font-weight: 700;
+      font-style: italic;
+      color: var(--gold-dark);
+    }
+    .page-title.is-cjk {
+      font-family: var(--font-cjk);
+      font-style: normal;
+    }
+    .nav-links a {
+      color: var(--text);
+      text-decoration: none;
+      padding: 5px 10px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--surface);
+      font-size: 0.84rem;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 11px;
+      margin-bottom: 9px;
+    }
+    .grid-controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 7px;
+    }
+    label {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 5px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 0.84rem;
+      font-family: inherit;
+    }
+
+    /* Auto-expanding textareas starting snug around content */
+    textarea.question-compact {
+      width: 100%;
+      min-height: 36px;
+      height: 36px;
+      max-height: 180px;
+      resize: vertical;
+      line-height: 1.35;
+      overflow-y: hidden;
+      box-sizing: border-box;
+    }
+    textarea.interpretation-box {
+      width: 100%;
+      min-height: 48px;
+      height: 48px;
+      max-height: 500px;
+      resize: vertical;
+      line-height: 1.48;
+      font-size: 0.92rem;
+      background: #fffdf8;
+      overflow-y: hidden;
+      box-sizing: border-box;
+    }
+
+    .btn {
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 0.82rem;
+    }
+    .btn-gold {
+      background: var(--gold);
+      color: #ffffff;
+      border-color: var(--gold);
+      font-weight: 600;
+    }
+    .bazi-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 7px;
+    }
+    .pillar-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 4px 6px;
+      text-align: center;
+    }
+    .pillar-head { font-size: 0.7rem; color: var(--muted); font-weight: 600; }
+    .pillar-gz { font-family: var(--font-cjk); font-size: 1.25rem; letter-spacing: 0.04em; }
+    .summary-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+      font-size: 0.78rem;
+      margin-bottom: 7px;
+    }
+    .summary-strip strong { color: var(--gold-dark); }
+
+    .chart-square {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border: 2px solid var(--gold);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--gold);
+      gap: 2px;
+    }
+    .palace {
+      background: var(--surface-soft);
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .palace.center-house { background: #fdf6e2; }
+    .palace-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-weight: 600;
+      border-bottom: 1px dashed var(--border);
+      padding-bottom: 2px;
+    }
+    .plate-cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+    }
+    .plate-col {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 3px 5px;
+      text-align: center;
+    }
+    .plate-lbl { display: block; font-size: 0.65rem; color: var(--muted); }
+    .stem-glyph { font-family: var(--font-cjk); font-size: 1.2rem; line-height: 1.15; }
+    .wx-wood { color: var(--wx-wood); }
+    .wx-fire { color: var(--wx-fire); }
+    .wx-earth { color: var(--wx-earth); }
+    .wx-metal { color: var(--wx-metal); }
+    .wx-water { color: var(--wx-water); }
+    .meta-line { display: flex; justify-content: space-between; gap: 4px; font-size: 0.73rem; }
+
+    .growth-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.76rem;
+      margin-top: 6px;
+    }
+    .growth-table th, .growth-table td {
+      border: 1px solid var(--border);
+      padding: 4px 6px;
+      text-align: left;
+    }
+    .growth-table th { background: #fbf3dc; color: var(--gold-dark); }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(31, 27, 20, 0.58);
+      padding: 18px;
+      overflow-y: auto;
+    }
+    .modal-backdrop.open { display: block; }
+    .journal-sheet {
+      max-width: 840px;
+      margin: 0 auto;
+      background: #fffdf9;
+      border: 1px solid #d4be8a;
+      border-radius: 10px;
+      padding: 18px;
+    }
+    .pdf-page-block {
+      border: 1px dashed #d4be8a;
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 12px;
+      background: #ffffff;
+    }
+    .pdf-page-tag {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--gold-dark);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 8px;
+    }
+    @media (max-width: 720px) {
+      .chart-square { grid-template-columns: 1fr; }
+      .bazi-row { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media print {
+      .ambient-bg, .wrap, #pdfToolbar { display: none !important; }
+      .modal-backdrop { position: static; background: none; padding: 0; display: block !important; }
+      .journal-sheet { border: none; max-width: 100%; padding: 0; }
+      .pdf-page-block { border: none; padding: 0; margin-bottom: 0; }
+      .page-break-two { page-break-before: always; break-before: page; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true">
+    <svg class="qimen-dial-svg" viewBox="0 0 800 800">
+      <circle cx="400" cy="400" r="370" fill="none" stroke="rgba(140, 100, 10, 0.14)" stroke-width="1.5" stroke-dasharray="6 6" />
+      <circle cx="400" cy="400" r="310" fill="none" stroke="rgba(184, 137, 29, 0.16)" stroke-width="1.5" />
+      <circle cx="400" cy="400" r="245" fill="none" stroke="rgba(140, 100, 10, 0.12)" stroke-width="1" stroke-dasharray="3 5" />
+      <circle cx="400" cy="400" r="175" fill="none" stroke="rgba(184, 137, 29, 0.14)" stroke-width="1.2" />
+      <line x1="400" y1="30" x2="400" y2="770" stroke="rgba(140, 100, 10, 0.09)" stroke-width="1" />
+      <line x1="30" y1="400" x2="770" y2="400" stroke="rgba(140, 100, 10, 0.09)" stroke-width="1" />
+      <line x1="138" y1="138" x2="662" y2="662" stroke="rgba(140, 100, 10, 0.09)" stroke-width="1" />
+      <line x1="662" y1="138" x2="138" y2="662" stroke="rgba(140, 100, 10, 0.09)" stroke-width="1" />
+      <text x="400" y="62" text-anchor="middle" fill="rgba(140, 100, 10, 0.22)" font-size="18">離9 · 景門 · 天英</text>
+      <text x="400" y="752" text-anchor="middle" fill="rgba(140, 100, 10, 0.22)" font-size="18">坎1 · 休門 · 天蓬</text>
+      <text x="72" y="406" text-anchor="middle" fill="rgba(140, 100, 10, 0.22)" font-size="18">震3 · 傷門 · 天沖</text>
+      <text x="728" y="406" text-anchor="middle" fill="rgba(140, 100, 10, 0.22)" font-size="18">兌7 · 驚門 · 天柱</text>
+      <text x="635" y="125" text-anchor="middle" fill="rgba(140, 100, 10, 0.20)" font-size="16">坤2 · 死門 · 天芮</text>
+      <text x="165" y="125" text-anchor="middle" fill="rgba(140, 100, 10, 0.20)" font-size="16">巽4 · 杜門 · 天輔</text>
+      <text x="635" y="685" text-anchor="middle" fill="rgba(140, 100, 10, 0.20)" font-size="16">乾6 · 開門 · 天心</text>
+      <text x="165" y="685" text-anchor="middle" fill="rgba(140, 100, 10, 0.20)" font-size="16">艮8 · 生門 · 天任</text>
+    </svg>
+    <div class="glyph-line g1">☰ ☱ ☲ ☳ ☴ ☵ ☶ ☷ · 甲子 乙丑 丙寅 丁卯 戊辰 己巳 庚午 辛未</div>
+    <div class="glyph-line g2">立春 雨水 驚蟄 春分 清明 穀雨 立夏 小滿 芒種 夏至 小暑 大暑 · 奇門遁甲轉盤</div>
+    <div class="glyph-line g3">立秋 處暑 白露 秋分 寒露 霜降 立冬 小雪 大雪 冬至 小寒 大寒 · 長生 沐浴 冠帶 臨官 帝旺</div>
+  </div>
+
+  <div class="wrap">
+    <div class="topbar">
+      <div style="display:flex; align-items:center; gap:12px;">
+        <a href="/?lang={{ lang }}" style="text-decoration:none; color:var(--text); border:1px solid var(--border); padding:5px 10px; border-radius:7px; background:var(--surface); font-size:0.84rem;">← {{ t("journal") }}</a>
+        <h1 class="page-title {% if lang == 'jp' %}is-cjk{% endif %}">{{ t("ws_heading") }}</h1>
+      </div>
+      <div class="nav-links">
+        <a href="/chart?lang=en{% if focus_entry %}&entry_id={{ focus_entry.id }}{% endif %}&dt={{ chart.dt_str }}&tz={{ chart.timezone }}">EN</a>
+        <a href="/chart?lang=ru{% if focus_entry %}&entry_id={{ focus_entry.id }}{% endif %}&dt={{ chart.dt_str }}&tz={{ chart.timezone }}">RU</a>
+        <a href="/chart?lang=jp{% if focus_entry %}&entry_id={{ focus_entry.id }}{% endif %}&dt={{ chart.dt_str }}&tz={{ chart.timezone }}">JP</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="grid-controls">
+        <div>
+          <label for="dtInput">{{ t("dt_label") }}</label>
+          <input id="dtInput" type="datetime-local" value="{{ chart.dt_str }}" />
+        </div>
+        <div>
+          <label for="locPreset">{{ t("loc_label") }}</label>
+          <select id="locPreset">
+            {% for item in location_timezones %}
+            <option value="{{ item.tz }}" data-location="{{ item.location }}" {% if chart.timezone == item.tz and chart.location == item.location %}selected{% endif %}>
+              {{ item.label }} ({{ item.tz }})
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label for="tzInput">{{ t("tz_label") }}</label>
+          <input id="tzInput" type="text" value="{{ chart.timezone }}" />
+        </div>
+        <div style="display:flex; align-items:flex-end; gap:5px; flex-wrap:wrap;">
+          <button id="calcBtn" class="btn btn-gold" type="button">{{ t("calculate") }}</button>
+          <button id="snapBtn" class="btn" type="button">{{ t("png") }}</button>
+          <button id="openPdfBtn" class="btn" type="button">{{ t("page_pdf") }}</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="questionContextCard">
+      <div class="grid-controls" style="margin-bottom:7px;">
+        <div>
+          <label for="personInput">{{ t("person_lbl") }}</label>
+          <input id="personInput" type="text" value="{{ focus_entry.person_name if focus_entry else 'Me' }}" />
+        </div>
+        <div>
+          <label for="categorySelect">{{ t("cat_drop_lbl") }}</label>
+          <select id="categorySelect">
+            {% for cat in categories %}
+            <option value="{{ cat }}" {% if focus_entry and focus_entry.category == cat %}selected{% endif %}>{{ cat }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label for="customCategoryInput">{{ t("cat_custom_lbl") }}</label>
+          <input id="customCategoryInput" type="text" value="{{ focus_entry.category if focus_entry and focus_entry.category not in categories else '' }}" placeholder="..." />
+        </div>
+        <div>
+          <label for="titleInput">{{ t("title_lbl") }}</label>
+          <input id="titleInput" type="text" value="{{ focus_entry.title if focus_entry else '' }}" />
+        </div>
+      </div>
+      <div style="margin-bottom:7px;">
+        <label for="questionInput">{{ t("question_lbl") }}</label>
+        <textarea id="questionInput" class="question-compact" rows="1">{{ focus_entry.question if focus_entry else '' }}</textarea>
+      </div>
+      <div style="margin-bottom:8px;">
+        <label for="interpInput">{{ t("interp_lbl") }}</label>
+        <textarea id="interpInput" class="interpretation-box" rows="2">{{ focus_entry.interpretation if focus_entry else '' }}</textarea>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <button id="saveJournalBtn" class="btn btn-gold" type="button">{{ t("save") }}</button>
+        <button id="openPdfBtnBottom" class="btn" type="button">{{ t("page_pdf") }}</button>
+        <span id="saveStatus" style="font-size:0.84rem;"></span>
+      </div>
+    </div>
+
+    <div class="card" id="captureArea">
+      <div class="bazi-row" id="baziStrip">
+        <div class="pillar-box">
+          <div class="pillar-head">{{ chart.bazi.year.label }} ({{ chart.bazi.year.sub }})</div>
+          <div class="pillar-gz"><span data-stem="{{ chart.bazi.year.stem }}">{{ chart.bazi.year.stem }}</span><span data-branch="{{ chart.bazi.year.branch }}">{{ chart.bazi.year.branch }}</span></div>
+        </div>
+        <div class="pillar-box">
+          <div class="pillar-head">{{ chart.bazi.month.label }} ({{ chart.bazi.month.sub }})</div>
+          <div class="pillar-gz"><span data-stem="{{ chart.bazi.month.stem }}">{{ chart.bazi.month.stem }}</span><span data-branch="{{ chart.bazi.month.branch }}">{{ chart.bazi.month.branch }}</span></div>
+        </div>
+        <div class="pillar-box">
+          <div class="pillar-head">{{ chart.bazi.day.label }} ({{ chart.bazi.day.sub }})</div>
+          <div class="pillar-gz"><span data-stem="{{ chart.bazi.day.stem }}">{{ chart.bazi.day.stem }}</span><span data-branch="{{ chart.bazi.day.branch }}">{{ chart.bazi.day.branch }}</span></div>
+        </div>
+        <div class="pillar-box">
+          <div class="pillar-head">{{ chart.bazi.hour.label }} ({{ chart.bazi.hour.sub }})</div>
+          <div class="pillar-gz"><span data-stem="{{ chart.bazi.hour.stem }}">{{ chart.bazi.hour.stem }}</span><span data-branch="{{ chart.bazi.hour.branch }}">{{ chart.bazi.hour.branch }}</span></div>
+        </div>
+      </div>
+
+      <div class="summary-strip">
+        <div><strong>{{ t("structure") }}:</strong> <span id="juText">{{ chart.ju_structure }}</span> (<span id="jiaziText">{{ chart.jiazi_cycle }}</span>)</div>
+        <div><strong>{{ t("main_star") }}:</strong> <span id="mainStarText">{{ chart.period_main_star }}</span></div>
+        <div><strong>{{ t("main_door") }}:</strong> <span id="mainDoorText">{{ chart.period_main_door }}</span></div>
+        <div><strong>{{ t("tz_short") }}:</strong> <span id="tzText">{{ chart.timezone }} ({{ chart.utc_offset }})</span></div>
+      </div>
+
+      {% set palace_order = [4, 9, 2, 3, 5, 7, 8, 1, 6] %}
+      <div class="chart-square" id="palaceGrid">
+        {% for p in palace_order %}
+        {% set item = chart.palaces[p] %}
+        <div class="palace {% if p == 5 %}center-house{% endif %}">
+          <div class="palace-top">
+            <span>{{ item.name }}</span>
+            <span>#{{ item.palace_num }}</span>
+          </div>
+          <div class="plate-cols">
+            <div class="plate-col">
+              <span class="plate-lbl">{{ t("heaven_plate") }}</span>
+              <span class="stem-glyph" data-stem="{{ item.heaven_stem }}">{{ item.heaven_stem }}</span>
+            </div>
+            <div class="plate-col">
+              <span class="plate-lbl">{{ t("earth_plate") }}</span>
+              <span class="stem-glyph" data-stem="{{ item.earth_stem }}">{{ item.earth_stem }}</span>
+            </div>
+          </div>
+          <div class="meta-line">
+            <span>{{ t("star_lbl") }}: {{ item.star }} ({{ item.star_en }})</span>
+            <span>{{ t("door_lbl") }}: {{ item.gate }} ({{ item.gate_en }})</span>
+          </div>
+          <div class="meta-line">
+            <span>{{ t("deity_lbl") }}: {{ item.god }} ({{ item.god_en }})</span>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <strong style="font-size:0.86rem; color:var(--gold-dark);">{{ t("growth_title") }}</strong>
+        <label style="margin:0; display:inline-flex; align-items:center; gap:5px; cursor:pointer;">
+          <input id="showGrowthCheckbox" type="checkbox" style="width:auto;" onchange="toggleGrowthSection()" />
+          {{ t("growth_toggle") }}
+        </label>
+      </div>
+      <div id="growthSection" style="display:none;">
+        <table class="growth-table">
+          <thead>
+            <tr>
+              <th>{{ t("growth_title") }}</th>
+              <th>Phase</th>
+              <th>Note</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for gs in growth_stages %}
+            <tr>
+              <td><strong>{{ gs.cn }}</strong> ({{ gs.en }})</td>
+              <td>{{ gs.phase }}</td>
+              <td>{{ gs.meaning }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div id="workspacePdfModal" class="modal-backdrop">
+    <div class="journal-sheet">
+      <div id="pdfToolbar" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px; padding-bottom:8px; border-bottom:1px solid var(--border);">
+        <strong>{{ t("pdf_sheet_title") }}</strong>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-gold" type="button" onclick="window.print()">{{ t("print_pdf") }}</button>
+          <button class="btn" type="button" onclick="closeWorkspacePdf()">{{ t("close") }}</button>
+        </div>
+      </div>
+
+      <div class="pdf-page-block">
+        <div class="pdf-page-tag">{{ t("page_1") }}</div>
+        <div class="grid-controls" style="margin-bottom:8px;">
+          <div>
+            <label>{{ t("title_lbl") }}</label>
+            <input id="wsPdfTitle" type="text" />
+          </div>
+          <div>
+            <label>{{ t("person_lbl") }} &amp; {{ t("cat_drop_lbl") }}</label>
+            <input id="wsPdfPersonCat" type="text" />
+          </div>
+          <div>
+            <label>{{ t("dt_label") }}</label>
+            <input id="wsPdfDt" type="text" />
+          </div>
+        </div>
+        <div style="margin-bottom:8px;">
+          <label>{{ t("question_lbl") }}</label>
+          <textarea id="wsPdfQuestion" class="question-compact" rows="1"></textarea>
+        </div>
+        <div>
+          <label>{{ t("interp_lbl") }}</label>
+          <textarea id="wsPdfInterp" class="interpretation-box" rows="2"></textarea>
+        </div>
+      </div>
+
+      <div class="pdf-page-block page-break-two">
+        <div class="pdf-page-tag">{{ t("page_2") }}</div>
+        <div id="wsPdfChartSnapshot" style="margin-bottom:8px;"></div>
+        <div id="wsPdfGrowthWrap" style="display:none;">
+          <strong style="font-size:0.8rem; color:var(--gold-dark);">{{ t("growth_title") }}</strong>
+          <table class="growth-table">
+            <thead>
+              <tr>
+                <th>{{ t("growth_title") }}</th>
+                <th>Phase</th>
+                <th>Note</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for gs in growth_stages %}
+              <tr>
+                <td><strong>{{ gs.cn }}</strong> ({{ gs.en }})</td>
+                <td>{{ gs.phase }}</td>
+                <td>{{ gs.meaning }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const PALACE_ORDER = [4, 9, 2, 3, 5, 7, 8, 1, 6];
+    const WUXING_CLASS = {
+      "甲": "wx-wood", "乙": "wx-wood", "寅": "wx-wood", "卯": "wx-wood",
+      "丙": "wx-fire", "丁": "wx-fire", "巳": "wx-fire", "午": "wx-fire",
+      "戊": "wx-earth", "己": "wx-earth", "辰": "wx-earth", "戌": "wx-earth", "丑": "wx-earth", "未": "wx-earth",
+      "庚": "wx-metal", "辛": "wx-metal", "申": "wx-metal", "酉": "wx-metal",
+      "壬": "wx-water", "癸": "wx-water", "亥": "wx-water", "子": "wx-water"
+    };
+
+    function autoFitTextarea(el) {
+      if (!el) return;
+      el.style.height = "auto";
+      el.style.height = `${el.scrollHeight + 2}px`;
+    }
+
+    function refreshAllTextareas(root = document) {
+      root.querySelectorAll("textarea").forEach((el) => autoFitTextarea(el));
+    }
+
+    function applyWuXingColors(root = document) {
+      root.querySelectorAll("[data-stem], [data-branch]").forEach((el) => {
+        const ch = el.dataset.stem || el.dataset.branch || "";
+        el.classList.remove("wx-wood", "wx-fire", "wx-earth", "wx-metal", "wx-water");
+        if (WUXING_CLASS[ch]) {
+          el.classList.add(WUXING_CLASS[ch]);
+        }
+      });
+    }
+
+    function toggleGrowthSection() {
+      const checked = document.getElementById("showGrowthCheckbox").checked;
+      document.getElementById("growthSection").style.display = checked ? "block" : "none";
+      document.getElementById("wsPdfGrowthWrap").style.display = checked ? "block" : "none";
+    }
+
+    function openWorkspacePdf() {
+      const customCat = document.getElementById("customCategoryInput").value.trim();
+      const catVal = customCat || document.getElementById("categorySelect").value;
+      document.getElementById("wsPdfTitle").value = document.getElementById("titleInput").value || "";
+      document.getElementById("wsPdfPersonCat").value = `${document.getElementById("personInput").value || "Me"} · ${catVal}`;
+      document.getElementById("wsPdfDt").value = `${document.getElementById("dtInput").value} · ${document.getElementById("tzText").textContent}`;
+      document.getElementById("wsPdfQuestion").value = document.getElementById("questionInput").value;
+      document.getElementById("wsPdfInterp").value = document.getElementById("interpInput").value;
+
+      const snapHost = document.getElementById("wsPdfChartSnapshot");
+      snapHost.innerHTML = document.getElementById("captureArea").outerHTML;
+      applyWuXingColors(snapHost);
+
+      const showGrowth = document.getElementById("showGrowthCheckbox").checked;
+      document.getElementById("wsPdfGrowthWrap").style.display = showGrowth ? "block" : "none";
+      document.getElementById("workspacePdfModal").classList.add("open");
+      refreshAllTextareas(document.getElementById("workspacePdfModal"));
+    }
+
+    function closeWorkspacePdf() {
+      document.getElementById("workspacePdfModal").classList.remove("open");
+    }
+
+    const dtInput = document.getElementById("dtInput");
+    const locPreset = document.getElementById("locPreset");
+    const tzInput = document.getElementById("tzInput");
+
+    locPreset.addEventListener("change", () => {
+      tzInput.value = locPreset.value;
+      recalcChart();
+    });
+
+    async function recalcChart() {
+      const opt = locPreset.options[locPreset.selectedIndex];
+      const location = opt ? (opt.dataset.location || "") : "";
+      const params = new URLSearchParams({
+        dt: dtInput.value,
+        tz: tzInput.value,
+        location: location
+      });
+      const res = await fetch(`/api/calculate-chart?${params.toString()}`);
+      if (!res.ok) return;
+      const data = await res.json();
+
+      document.getElementById("juText").textContent = data.ju_structure;
+      document.getElementById("jiaziText").textContent = data.jiazi_cycle;
+      document.getElementById("mainStarText").textContent = data.period_main_star;
+      document.getElementById("mainDoorText").textContent = data.period_main_door;
+      document.getElementById("tzText").textContent = `${data.timezone} (${data.utc_offset})`;
+
+      const pillars = [data.bazi.year, data.bazi.month, data.bazi.day, data.bazi.hour];
+      document.getElementById("baziStrip").innerHTML = pillars.map((p) => `
+        <div class="pillar-box">
+          <div class="pillar-head">${p.label} (${p.sub})</div>
+          <div class="pillar-gz"><span data-stem="${p.stem}">${p.stem}</span><span data-branch="${p.branch}">${p.branch}</span></div>
+        </div>
+      `).join("");
+
+      document.getElementById("palaceGrid").innerHTML = PALACE_ORDER.map((p) => {
+        const item = data.palaces[p];
+        return `
+          <div class="palace ${p === 5 ? "center-house" : ""}">
+            <div class="palace-top">
+              <span>${item.name}</span>
+              <span>#${item.palace_num}</span>
+            </div>
+            <div class="plate-cols">
+              <div class="plate-col">
+                <span class="plate-lbl">{{ t("heaven_plate") }}</span>
+                <span class="stem-glyph" data-stem="${item.heaven_stem}">${item.heaven_stem}</span>
+              </div>
+              <div class="plate-col">
+                <span class="plate-lbl">{{ t("earth_plate") }}</span>
+                <span class="stem-glyph" data-stem="${item.earth_stem}">${item.earth_stem}</span>
+              </div>
+            </div>
+            <div class="meta-line">
+              <span>{{ t("star_lbl") }}: ${item.star} (${item.star_en})</span>
+              <span>{{ t("door_lbl") }}: ${item.gate} (${item.gate_en})</span>
+            </div>
+            <div class="meta-line">
+              <span>{{ t("deity_lbl") }}: ${item.god} (${item.god_en})</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      applyWuXingColors(document.getElementById("captureArea"));
+    }
+
+    dtInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        recalcChart();
+      }
+    });
+    dtInput.addEventListener("change", recalcChart);
+    document.getElementById("calcBtn").addEventListener("click", recalcChart);
+    document.getElementById("openPdfBtn").addEventListener("click", openWorkspacePdf);
+    document.getElementById("openPdfBtnBottom").addEventListener("click", openWorkspacePdf);
+
+    document.getElementById("snapBtn").addEventListener("click", async () => {
+      const canvas = await html2canvas(document.getElementById("captureArea"));
+      const link = document.createElement("a");
+      link.download = "bazi-qimen-chart.png";
+      link.href = canvas.toDataURL();
+      link.click();
+    });
+
+    document.getElementById("saveJournalBtn").addEventListener("click", async () => {
+      const opt = locPreset.options[locPreset.selectedIndex];
+      const payload = {
+        person_name: document.getElementById("personInput").value,
+        category: document.getElementById("categorySelect").value,
+        custom_category: document.getElementById("customCategoryInput").value,
+        title: document.getElementById("titleInput").value,
+        question: document.getElementById("questionInput").value,
+        interpretation: document.getElementById("interpInput").value,
+        dt: dtInput.value,
+        tz: tzInput.value,
+        location: opt ? (opt.dataset.location || "") : ""
+      };
+      const res = await fetch(`/api/save-chart-to-journal?lang={{ lang }}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const out = await res.json();
+      const statusEl = document.getElementById("saveStatus");
+      if (out.ok) {
+        statusEl.textContent = "Saved!";
+        window.location.href = out.journal_url;
+      } else {
+        statusEl.textContent = out.error || "Could not save.";
+      }
+    });
+
+    document.addEventListener("DOMContentLoaded", () => {
+      document.querySelectorAll("textarea").forEach((el) => {
+        autoFitTextarea(el);
+        el.addEventListener("input", () => autoFitTextarea(el));
+      });
+    });
+
+    applyWuXingColors(document.getElementById("captureArea"));
+  </script>
+</body>
+</html>

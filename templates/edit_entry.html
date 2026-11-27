@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+    <h2 style="margin: 0;">Edit Entry #{{ entry.id }}</h2>
+    <a href="{{ url_for('index', lang=lang) }}" class="btn-ctrl" style="text-decoration: none;">← Back to {{ t('journal') }}</a>
+  </div>
+
+  <form method="POST" action="{{ url_for('edit_entry', entry_id=entry.id, lang=lang) }}">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 12px;">
+      <div>
+        <label for="edit-person" style="display: block; font-size: 0.85rem; font-weight: bold; margin-bottom: 4px;">Person</label>
+        <input type="text" id="edit-person" name="person_name" value="{{ entry.person_name }}" class="form-input" required>
+      </div>
+
+      <div>
+        <label for="edit-status" style="display: block; font-size: 0.85rem; font-weight: bold; margin-bottom: 4px;">Status</label>
+        <select id="edit-status" name="status" class="form-input">
+          <option value="draft" {% if entry.status == 'draft' %}selected{% endif %}>Draft</option>
+          <option value="in_progress" {% if entry.status == 'in_progress' %}selected{% endif %}>In Progress</option>
+          <option value="awaiting_outcome" {% if entry.status == 'awaiting_outcome' %}selected{% endif %}>Awaiting Outcome</option>
+          <option value="reviewed" {% if entry.status == 'reviewed' %}selected{% endif %}>Reviewed</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="edit-chart-dt" style="display: block; font-size: 0.85rem; font-weight: bold; margin-bottom: 4px;">Chart Date &amp; Time</label>
+        <input type="datetime-local" id="edit-chart-dt" name="chart_dt" value="{{ entry.chart_dt }}" class="form-input">
+      </div>
+    </div>
+
+    <div style="margin-bottom: 12px;">
+      <label for="edit-title" style="display: block; font-size: 0.85rem; font-weight: bold; margin-bottom: 4px;">Title *</label>
+      <input type="text" id="edit-title" name="title" value="{{ entry.title }}" class="form-input" required>
+    </div>
+
+    <div style="margin-bottom: 12px;">
+      <label for="edit-question" style="display: block; font-size: 0.85rem; font-weight: bold; margin-bottom: 4px;">Question *</label>
+      <textarea id="edit-question" name="question" rows="2" class="form-input" required>{{ entry.question }}</textarea>
+    </div>
+
+    <div style="margin-bottom: 14px;">
+      <label for="edit-interpretation" style="display: block; font-size: 0.85rem; font-weight: bold; margin-bottom: 4px;">Interpretation, Strategy &amp; Outcome Notes</label>
+      <textarea id="edit-interpretation" name="interpretation" rows="5" class="form-input">{{ entry.interpretation }}</textarea>
+    </div>
+
+    <div style="display: flex; gap: 10px; align-items: center;">
+      <button type="submit" class="btn-primary" style="background: var(--forest-green); color: #fff; padding: 0.55rem 1.1rem;">
+        ✓ {{ t('save') }}
+      </button>
+      <a href="{{ url_for('index', lang=lang) }}" class="btn-ctrl" style="text-decoration: none;">Cancel</a>
+    </div>
+  </form>
+</div>
+
+<style>
+.form-input {
+  width: 100%;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  background: #FFFDF9;
+  font-family: inherit;
+  font-size: 0.9rem;
+}
+.btn-ctrl {
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  padding: 0.45rem 0.8rem;
+  border-radius: 4px;
+  color: var(--text-dark);
+  font-weight: 500;
+  cursor: pointer;
+}
+.btn-primary {
+  border: none;
+  border-radius: 4px;
+  font-weight: 500;
+  cursor: pointer;
+}
+</style>
+{% endblock %}
